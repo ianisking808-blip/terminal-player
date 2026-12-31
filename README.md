@@ -69,5 +69,3 @@ python3 terminal_player.py video.mp4 --aspect original
 - Audio uses macOS `afplay`. If no audio file is supplied, playback is silent.
 - Use a modern terminal that supports 24-bit true colour and Unicode block characters.
 
-## License
-MIT
