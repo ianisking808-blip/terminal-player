@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Full-colour terminal video player for Windows Terminal."""
+
+import argparse
+import os
+import shutil
+import sys
+import time
+
+import cv2
+import numpy as np
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Play a video as full-colour block art in Windows Terminal.")
+    parser.add_argument("video", help="Path to an input video")
+    parser.add_argument("audio", nargs="?", help="Optional audio file (pygame)")
+    parser.add_argument("--aspect", choices=("16:9", "original"), default="16:9")
+    parser.add_argument("--width", type=int, default=0, help="Maximum output columns; 0 uses full terminal width")
+    parser.add_argument("--fps", type=float, default=0, help="Maximum playback FPS; 0 uses source FPS")
+    return parser.parse_args()
+
+
+def crop_to_aspect(frame, aspect):
+    height, width = frame.shape[:2]
+    if width / height > aspect:
+        new_width = int(height * aspect)
+        left = (width - new_width) // 2
+        return frame[:, left:left + new_width]
+    new_height = int(width / aspect)
+    top = (height - new_height) // 2
+    return frame[top:top + new_height, :]
+
+
+def render_frame(frame, width, pixel_height):
+    source_h, source_w = frame.shape[:2]
+    out_w, out_h = max(1, width), max(2, pixel_height)
+    out_h -= out_h % 2
+    scale = min(out_w / source_w, out_h / source_h)
+    new_w = max(1, int(source_w * scale))
+    new_h = max(2, int(source_h * scale))
+    new_h -= new_h % 2
+    resized = cv2.resize(frame, (new_w, new_h), interpolation=cv2.INTER_AREA)
+    rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
+    canvas = np.zeros((out_h, out_w, 3), dtype=np.uint8)
+    x0, y0 = (out_w - new_w) // 2, (out_h - new_h) // 2
+    canvas[y0:y0 + new_h, x0:x0 + new_w] = rgb
+    lines = []
+    for upper, lower in zip(canvas[0::2], canvas[1::2]):
+        pieces, last_fg, last_bg = [], None, None
+        for (r1, g1, b1), (r2, g2, b2) in zip(upper, lower):
+            fg, bg = (int(r1), int(g1), int(b1)), (int(r2), int(g2), int(b2))
+            if fg != last_fg:
+                pieces.append(f"\033[38;2;{fg[0]};{fg[1]};{fg[2]}m")
+                last_fg = fg
+            if bg != last_bg:
+                pieces.append(f"\033[48;2;{bg[0]};{bg[1]};{bg[2]}m")
+                last_bg = bg
+            pieces.append("▀")
+        pieces.append("\033[0m")
+        lines.append("".join(pieces))
+    return "\n".join(lines)
+
+
+def main():
+    args = parse_args()
+    if args.width < 0 or args.fps < 0:
+        print("Error: --width and --fps cannot be negative.", file=sys.stderr)
+        return 2
+    video_path = os.path.expanduser(args.video)
+    capture = cv2.VideoCapture(video_path)
+    if not capture.isOpened():
+        print(f"Error: cannot open video: {video_path}", file=sys.stderr)
+        return 1
+    source_fps = capture.get(cv2.CAP_PROP_FPS)
+    if not source_fps or source_fps <= 0:
+        source_fps = 30.0
+    playback_fps = args.fps if args.fps > 0 else source_fps
+    frame_delay = 1.0 / playback_fps
+    mixer = None
+    if args.audio:
+        try:
+            import pygame
+            pygame.mixer.init()
+            pygame.mixer.music.load(os.path.expanduser(args.audio))
+            pygame.mixer.music.play()
+            mixer = pygame.mixer
+        except Exception as exc:
+            capture.release()
+            print(f"Error starting audio: {exc}", file=sys.stderr)
+            print("Install audio support with: py -m pip install pygame", file=sys.stderr)
+            return 1
+    sys.stdout.write("\033[?25l\033[2J")
+    sys.stdout.flush()
+    frame_count, started = 0, time.perf_counter()
+    try:
+        while True:
+            frame_start = time.perf_counter()
+            ok, frame = capture.read()
+            if not ok:
+                break
+            if args.aspect == "16:9":
+                frame = crop_to_aspect(frame, 16 / 9)
+            terminal = shutil.get_terminal_size((120, 40))
+            output_width = max(1, terminal.columns - 1)
+            if args.width:
+                output_width = min(output_width, args.width)
+            output_height = max(2, (terminal.lines - 1) * 2)
+            output_height -= output_height % 2
+            rendered = render_frame(frame, output_width, output_height)
+            sys.stdout.write("\033[H" + rendered)
+            sys.stdout.flush()
+            frame_count += 1
+            remaining = frame_delay - (time.perf_counter() - frame_start)
+            if remaining > 0:
+                time.sleep(remaining)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        capture.release()
+        if mixer:
+            mixer.music.stop()
+            mixer.quit()
+        sys.stdout.write("\033[0m\033[?25h\033[2J\033[H")
+        sys.stdout.flush()
+    duration = time.perf_counter() - started
+    actual_fps = frame_count / duration if duration > 0 else 0
+    print(f"Playback ended. Rendered {frame_count} frames ({actual_fps:.1f} FPS).")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
