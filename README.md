@@ -2,46 +2,63 @@
 
 **Play a video in your terminal.** This project turns videos into colourful moving characters right inside your terminal window.
 
-## 📥 How to download
+## 📥 Download using Terminal (Mac)
+
+Prefer using commands? You can download the project directly from Terminal.
+
+**1. Open Terminal.**
+
+**2. Go to your Downloads folder:**
+
+```bash
+cd ~/Downloads
+```
+
+**3. Download the project:**
+
+```bash
+git clone https://github.com/ianisking808-blip/terminal-player.git
+```
+
+**4. Enter the project folder:**
+
+```bash
+cd terminal-player
+```
+
+If Terminal says `git: command not found`, use the ZIP download instructions below instead.
+
+## 📥 Download using the GitHub website
 
 1. Open the [Terminal Player GitHub page](https://github.com/ianisking808-blip/terminal-player).
 2. Click the green **Code** button.
 3. Click **Download ZIP**.
-4. Wait for the ZIP file to download.
-5. Open your Downloads folder and extract/unzip the file.
-6. Open the extracted **terminal-player-main** folder.
-
-You now have the project on your computer!
+4. Open your Downloads folder and extract the ZIP file.
+5. Open the extracted project folder.
 
 ## 👋 Start here (Mac)
 
-**1. Open Terminal.**
+**1. Open Terminal in the project folder** (if you used the Git command above, you're already there).
 
-**2. Go into the downloaded project folder:**
-
-```bash
-cd ~/Downloads/terminal-player-main
-```
-
-**3. Install the requirements:**
+**2. Install the requirements:**
 
 ```bash
 python3 -m pip install opencv-python numpy
 ```
 
-**4. Play a video** (change the example filename to your video):
+**3. Play a video** (change the example filename to your video):
 
 ```bash
 python3 terminal_player.py ~/Downloads/video.mp4
 ```
 
-**5. Add music (optional):**
+**4. Add music (optional):**
 
 ```bash
 python3 terminal_player.py ~/Downloads/video.mp4 ~/Downloads/music.mp3
 ```
 
-**6. Stop the video:** press **Control + C**.
+**5. Stop the video:** press **Control + C**.
 
 ## 🪟 Using Windows?
 
