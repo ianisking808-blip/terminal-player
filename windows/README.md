@@ -2,9 +2,20 @@
 
 **New to this project? Start with version 5.** It has the best features.
 
+## 📥 How to download
+
+1. Open the [Terminal Player GitHub page](https://github.com/ianisking808-blip/terminal-player).
+2. Click the green **Code** button.
+3. Click **Download ZIP**.
+4. Open your Downloads folder.
+5. Right-click the downloaded ZIP and choose **Extract All**.
+6. Open the extracted **terminal-player-main** folder.
+
 ## 🚀 Quick setup
 
-**1. Open PowerShell** in the folder where you downloaded this project.
+**1. Open PowerShell** in the extracted `terminal-player-main` folder.
+
+If PowerShell is not already open there, you can open the folder in File Explorer, click the address bar, type `powershell`, and press Enter.
 
 **2. Install the required packages:**
 
