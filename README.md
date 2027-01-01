@@ -1,71 +1,70 @@
-# Terminal Video Player 🎬
+# Terminal Player 🎬
 
-Play MP4 videos as full-colour block art directly in macOS Terminal, with optional audio.
+**Play a video in your terminal.** This project turns videos into colourful moving characters right inside your terminal window.
 
-## Features
-- True-colour ANSI output using Unicode half-block characters.
-- Optional audio playback through macOS `afplay`.
-- Widescreen 16:9 mode (center-crops to 16:9) or original aspect mode.
-- Fits the current Terminal window.
-- Ctrl+C exits cleanly and restores the cursor.
-- Adjustable output width and FPS cap.
+## 👋 Start here (Mac)
 
-## Requirements
-- macOS
-- Python 3
-- OpenCV
+You only need these steps:
 
-Install OpenCV:
+**1. Install the requirements** — open Terminal and paste:
 
 ```bash
-python3 -m pip install opencv-python
+python3 -m pip install opencv-python numpy
 ```
 
-## Usage
-
-Video only:
+**2. Run a video** — replace the file name with your video:
 
 ```bash
 python3 terminal_player.py ~/Downloads/video.mp4
 ```
 
-Video with audio:
+**3. Add music (optional):**
 
 ```bash
-python3 terminal_player.py ~/Downloads/video.mp4 ~/Downloads/audio.mp3
+python3 terminal_player.py ~/Downloads/video.mp4 ~/Downloads/music.mp3
 ```
 
-Example:
+**4. Stop the video:** press **Control + C**.
+
+## 🪟 Using Windows?
+
+Go to the **[Windows folder](windows/)** and follow its short guide.
+
+## 📁 Which file should I use?
+
+| File or folder | What it is |
+|---|---|
+| `terminal_player.py` | Recommended Mac version — start here |
+| `v1` to `v5` | Earlier Mac versions, kept for comparison |
+| `windows/` | Versions made for Windows |
+
+**Not sure?** If you're on a Mac, use `terminal_player.py`. If you're on Windows, use the files inside `windows/v5/`.
+
+## ⚙️ Optional settings (Mac)
+
+Make the video narrower (can improve speed):
 
 ```bash
-python3 terminal_player.py ~/Downloads/rickroll.mp4 ~/Downloads/rickroll.mp3
+python3 terminal_player.py ~/Downloads/video.mp4 --width 120
 ```
 
-Press **Control+C** to stop.
-
-## Performance options
-
-Limit output width for faster rendering:
+Limit playback to 20 FPS:
 
 ```bash
-python3 terminal_player.py video.mp4 --width 120
+python3 terminal_player.py ~/Downloads/video.mp4 --fps 20
 ```
 
-Limit rendering to 20 FPS:
+Keep the video's original shape instead of cropping to 16:9:
 
 ```bash
-python3 terminal_player.py video.mp4 --fps 20
+python3 terminal_player.py ~/Downloads/video.mp4 --aspect original
 ```
 
-Preserve the source video's shape rather than cropping to 16:9:
+## 💡 Tips
 
-```bash
-python3 terminal_player.py video.mp4 --aspect original
-```
+- Replace the example file paths with the actual names of your files.
+- Put quotes around paths that contain spaces.
+- Use a modern terminal for the best colours.
+- High quality and high FPS can make the terminal work harder.
 
-## Notes
-- Terminal rendering is CPU- and terminal-emulator-intensive. High resolutions and high FPS may not be achievable on every Mac.
-- In 16:9 mode, vertical videos are center-cropped; they are not stretched.
-- Audio uses macOS `afplay`. If no audio file is supplied, playback is silent.
-- Use a modern terminal that supports 24-bit true colour and Unicode block characters.
-
+Have fun! 🚀
