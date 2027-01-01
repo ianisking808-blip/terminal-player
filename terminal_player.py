@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import sys
 import time
+import struct
+import tempfile
 
 import cv2
 import numpy as np
@@ -105,58 +107,85 @@ def main():
         print(f"Error: cannot open video: {video_path}", file=sys.stderr)
         return 1
 
+    if audio_path and not os.path.isfile(audio_path):
+        capture.release()
+        print(f"Error: audio file not found: {audio_path}", file=sys.stderr)
+        return 1
+    if audio_path and sys.platform != "darwin":
+        capture.release()
+        print("Error: audio playback currently uses macOS afplay.", file=sys.stderr)
+        return 1
+
     source_fps = capture.get(cv2.CAP_PROP_FPS)
     if not source_fps or source_fps <= 0:
         source_fps = 30.0
     playback_fps = args.fps if args.fps > 0 else source_fps
     frame_delay = 1.0 / playback_fps
 
-    audio_process = None
-    if audio_path:
-        if not os.path.isfile(audio_path):
-            capture.release()
-            print(f"Error: audio file not found: {audio_path}", file=sys.stderr)
-            return 1
-        if sys.platform != "darwin":
-            capture.release()
-            print("Error: audio playback currently uses macOS afplay.", file=sys.stderr)
-            return 1
-        audio_process = subprocess.Popen(["afplay", audio_path])
+    terminal = shutil.get_terminal_size((120, 40))
+    output_width = max(1, terminal.columns - 1)
+    if args.width:
+        output_width = min(output_width, args.width)
+    output_height = max(2, (terminal.lines - 1) * 2)
+    output_height -= output_height % 2
 
-    sys.stdout.write("\033[?25l\033[2J")
-    sys.stdout.flush()
+    frame_total = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+    cache = tempfile.TemporaryFile(mode="w+b")
+    audio_process = None
     frame_count = 0
     started = time.perf_counter()
 
     try:
+        print("Preparing video: rendering frames before playback...")
         while True:
-            frame_start = time.perf_counter()
             ok, frame = capture.read()
             if not ok:
                 break
-
             if args.aspect == "16:9":
                 frame = crop_to_aspect(frame, 16 / 9)
+            rendered = render_frame(frame, output_width, output_height).encode("utf-8")
+            cache.write(struct.pack(">I", len(rendered)))
+            cache.write(rendered)
+            frame_count += 1
+            if frame_count % 30 == 0 or (frame_total and frame_count == frame_total):
+                if frame_total:
+                    percent = min(100, int(frame_count * 100 / frame_total))
+                    print(f"\rRendering: {percent}% ({frame_count}/{frame_total} frames)", end="", flush=True)
+                else:
+                    print(f"\rRendered {frame_count} frames...", end="", flush=True)
 
-            terminal = shutil.get_terminal_size((120, 40))
-            output_width = max(1, terminal.columns - 1)
-            if args.width:
-                output_width = min(output_width, args.width)
-            output_height = max(2, (terminal.lines - 1) * 2)
+        if frame_count == 0:
+            print("\nError: no frames found in the video.", file=sys.stderr)
+            return 1
 
-            rendered = render_frame(frame, output_width, output_height)
+        cache.seek(0)
+        print(f"\nRendering complete! Playing {frame_count} frames...")
+        if audio_path:
+            audio_process = subprocess.Popen(["afplay", audio_path])
+
+        sys.stdout.write("\033[?25l\033[2J")
+        sys.stdout.flush()
+        playback_started = time.perf_counter()
+        played = 0
+        while True:
+            frame_start = time.perf_counter()
+            header = cache.read(4)
+            if not header:
+                break
+            size = struct.unpack(">I", header)[0]
+            rendered = cache.read(size).decode("utf-8")
             sys.stdout.write("\033[H" + rendered)
             sys.stdout.flush()
-
-            frame_count += 1
+            played += 1
             remaining = frame_delay - (time.perf_counter() - frame_start)
             if remaining > 0:
                 time.sleep(remaining)
 
     except KeyboardInterrupt:
-        pass
+        print("\nStopped.")
     finally:
         capture.release()
+        cache.close()
         if audio_process and audio_process.poll() is None:
             audio_process.terminate()
             try:
@@ -167,8 +196,8 @@ def main():
         sys.stdout.flush()
 
     duration = time.perf_counter() - started
-    actual_fps = frame_count / duration if duration > 0 else 0
-    print(f"Playback ended. Rendered {frame_count} frames ({actual_fps:.1f} FPS).")
+    actual_fps = played / duration if 'played' in locals() and duration > 0 else 0
+    print(f"Playback ended. Pre-rendered {frame_count} frames ({actual_fps:.1f} FPS).")
     return 0
 
 
