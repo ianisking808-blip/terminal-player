@@ -2,40 +2,54 @@
 
 **New to this project? Start with version 5.** It has the best features.
 
-## 📥 How to download
+## 📥 Download using PowerShell
+
+**1. Open PowerShell.**
+
+**2. Go to your Downloads folder:**
+
+```powershell
+cd $HOME\Downloads
+```
+
+**3. Download the project from GitHub:**
+
+```powershell
+git clone https://github.com/ianisking808-blip/terminal-player.git
+```
+
+**4. Open the Windows v5 folder:**
+
+```powershell
+cd terminal-player\windows\v5
+```
+
+If PowerShell says `git` is not recognised, use the ZIP download instructions below.
+
+## 📦 Download using the GitHub website
 
 1. Open the [Terminal Player GitHub page](https://github.com/ianisking808-blip/terminal-player).
 2. Click the green **Code** button.
 3. Click **Download ZIP**.
 4. Open your Downloads folder.
-5. Right-click the downloaded ZIP and choose **Extract All**.
-6. Open the extracted **terminal-player-main** folder.
+5. Right-click the ZIP and choose **Extract All**.
+6. Open the extracted folder, then go to `windows\v5`.
 
 ## 🚀 Quick setup
 
-**1. Open PowerShell** in the extracted `terminal-player-main` folder.
-
-If PowerShell is not already open there, you can open the folder in File Explorer, click the address bar, type `powershell`, and press Enter.
-
-**2. Install the required packages:**
+**1. Install the required packages:**
 
 ```powershell
 py -m pip install opencv-python numpy pygame
 ```
 
-**3. Open the v5 folder:**
-
-```powershell
-cd windows\v5
-```
-
-**4. Play a video:**
+**2. Play a video:**
 
 ```powershell
 py terminal_player_v5.py "C:\Videos\myvideo.mp4"
 ```
 
-**5. Play a video with music:**
+**3. Play a video with music:**
 
 ```powershell
 py terminal_player_v5.py "C:\Videos\myvideo.mp4" "C:\Music\music.mp3"
