@@ -64,6 +64,15 @@ def render_frame(frame, width, pixel_height):
     return "\n".join(lines)
 
 
+def format_time(seconds):
+    seconds = max(0, int(seconds))
+    minutes, seconds = divmod(seconds, 60)
+    hours, minutes = divmod(minutes, 60)
+    if hours:
+        return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+    return f"{minutes:02d}:{seconds:02d}"
+
+
 def main():
     args = parse_args()
     if args.width < 0 or args.fps < 0:
@@ -108,19 +117,25 @@ def main():
             cache.write(struct.pack(">I", len(rendered)))
             cache.write(rendered)
             frame_count += 1
-            if frame_count % 30 == 0 or (frame_total and frame_count == frame_total):
-                if frame_total:
+            now = time.perf_counter()
+            if now - last_progress_update >= 0.25 or (frame_total and frame_count == frame_total):
+                elapsed = now - started
+                if frame_total > 0:
                     percent = min(100, int(frame_count * 100 / frame_total))
-                    print(f"\rRendering: {percent}% ({frame_count}/{frame_total} frames)", end="", flush=True)
+                    estimated_total = (elapsed / frame_count) * frame_total
+                    remaining = max(0, estimated_total - elapsed)
+                    progress = f"{percent:3d}% | {frame_count}/{frame_total} frames | elapsed {format_time(elapsed)} | about {format_time(remaining)} left"
                 else:
-                    print(f"\rRendered {frame_count} frames...", end="", flush=True)
+                    progress = f"{frame_count} frames | elapsed {format_time(elapsed)} | remaining time unavailable"
+                print(f"\rRendering... please wait | {progress}   ", end="", flush=True)
+                last_progress_update = now
 
         if frame_count == 0:
             print("\nError: no frames found in the video.", file=sys.stderr)
             return 1
 
         cache.seek(0)
-        print(f"\nRendering complete! Playing {frame_count} frames...")
+        print(f"\nRendering complete! {frame_count} frames ready. Starting playback...")
         if args.audio:
             try:
                 import pygame
