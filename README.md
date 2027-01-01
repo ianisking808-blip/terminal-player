@@ -2,33 +2,50 @@
 
 **Play a video in your terminal.** This project turns videos into colourful moving characters right inside your terminal window.
 
+## 📥 How to download
+
+1. Open the [Terminal Player GitHub page](https://github.com/ianisking808-blip/terminal-player).
+2. Click the green **Code** button.
+3. Click **Download ZIP**.
+4. Wait for the ZIP file to download.
+5. Open your Downloads folder and extract/unzip the file.
+6. Open the extracted **terminal-player-main** folder.
+
+You now have the project on your computer!
+
 ## 👋 Start here (Mac)
 
-You only need these steps:
+**1. Open Terminal.**
 
-**1. Install the requirements** — open Terminal and paste:
+**2. Go into the downloaded project folder:**
+
+```bash
+cd ~/Downloads/terminal-player-main
+```
+
+**3. Install the requirements:**
 
 ```bash
 python3 -m pip install opencv-python numpy
 ```
 
-**2. Run a video** — replace the file name with your video:
+**4. Play a video** (change the example filename to your video):
 
 ```bash
 python3 terminal_player.py ~/Downloads/video.mp4
 ```
 
-**3. Add music (optional):**
+**5. Add music (optional):**
 
 ```bash
 python3 terminal_player.py ~/Downloads/video.mp4 ~/Downloads/music.mp3
 ```
 
-**4. Stop the video:** press **Control + C**.
+**6. Stop the video:** press **Control + C**.
 
 ## 🪟 Using Windows?
 
-Go to the **[Windows folder](windows/)** and follow its short guide.
+Go to the **[Windows folder](windows/)** and follow its download and setup guide.
 
 ## 📁 Which file should I use?
 
