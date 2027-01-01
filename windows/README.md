@@ -1,23 +1,62 @@
-# Windows builds
+# Terminal Player for Windows 🪟
 
-These are Windows-friendly ports of Terminal Player v1–v5. Use Windows Terminal or a recent PowerShell for ANSI colour support.
+**New to this project? Start with version 5.** It has the best features.
 
-## Install dependencies
+## 🚀 Quick setup
 
-Open PowerShell in the project folder:
+**1. Open PowerShell** in the folder where you downloaded this project.
+
+**2. Install the required packages:**
 
 ```powershell
 py -m pip install opencv-python numpy pygame
 ```
 
-## Choose a version
+**3. Open the v5 folder:**
 
-- `v1/terminal_player_v1.py` — basic ASCII video
-- `v2/terminal_player_v2.py` — ASCII video plus optional audio
-- `v3/terminal_player_v3.py` — terminal sizing
-- `v4/terminal_player_v4.py` — full-colour rendering
-- `v5/terminal_player_v5.py` — full-colour player with aspect, width and FPS options
+```powershell
+cd windows\v5
+```
 
-Audio in v2, v4 and v5 uses pygame, so it can play common audio formats supported by the installed pygame/SDL_mixer build. Audio is optional.
+**4. Play a video:**
 
-Press Ctrl+C to stop playback.
+```powershell
+py terminal_player_v5.py "C:\Videos\myvideo.mp4"
+```
+
+**5. Play a video with music:**
+
+```powershell
+py terminal_player_v5.py "C:\Videos\myvideo.mp4" "C:\Music\music.mp3"
+```
+
+Replace those example paths with the locations of your own files.
+
+Press **Ctrl + C** to stop playback.
+
+## 📂 Which version?
+
+| Version | What it does |
+|---|---|
+| **v5** ⭐ | Recommended — full colour, audio, and adjustable settings |
+| v4 | Full-colour video and optional audio |
+| v3 | Terminal-sized grayscale video |
+| v2 | Grayscale video with optional audio |
+| v1 | Basic ASCII video |
+
+Each version folder contains its own Python file and README.
+
+## ⚙️ Optional v5 settings
+
+```powershell
+# Limit the width
+py terminal_player_v5.py "C:\Videos\myvideo.mp4" --width 120
+
+# Limit playback to 20 FPS
+py terminal_player_v5.py "C:\Videos\myvideo.mp4" --fps 20
+
+# Preserve the video's original aspect ratio
+py terminal_player_v5.py "C:\Videos\myvideo.mp4" --aspect original
+```
+
+Use **Windows Terminal** or a recent version of PowerShell for the best colours. 🎬
