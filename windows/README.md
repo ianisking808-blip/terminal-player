@@ -83,6 +83,7 @@ The player converts your video into colourful characters in the terminal.
 ## ✨ Features
 
 - 🌈 Full-colour terminal video.
+- 🧱 Pre-renders the video to a temporary disk cache before playback, with a progress indicator.
 - 🎵 Optional music playback.
 - 📐 16:9 or original aspect ratio.
 - 🎚️ Adjustable output width.
