@@ -6,6 +6,8 @@ import os
 import shutil
 import sys
 import time
+import struct
+import tempfile
 
 import cv2
 import numpy as np
@@ -67,65 +69,100 @@ def main():
     if args.width < 0 or args.fps < 0:
         print("Error: --width and --fps cannot be negative.", file=sys.stderr)
         return 2
+
     video_path = os.path.expanduser(args.video)
     capture = cv2.VideoCapture(video_path)
     if not capture.isOpened():
         print(f"Error: cannot open video: {video_path}", file=sys.stderr)
         return 1
+
     source_fps = capture.get(cv2.CAP_PROP_FPS)
     if not source_fps or source_fps <= 0:
         source_fps = 30.0
     playback_fps = args.fps if args.fps > 0 else source_fps
     frame_delay = 1.0 / playback_fps
+
+    terminal = shutil.get_terminal_size((120, 40))
+    output_width = max(1, terminal.columns - 1)
+    if args.width:
+        output_width = min(output_width, args.width)
+    output_height = max(2, (terminal.lines - 1) * 2)
+    output_height -= output_height % 2
+
+    frame_total = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+    cache = tempfile.TemporaryFile(mode="w+b")
     mixer = None
-    if args.audio:
-        try:
-            import pygame
-            pygame.mixer.init()
-            pygame.mixer.music.load(os.path.expanduser(args.audio))
-            pygame.mixer.music.play()
-            mixer = pygame.mixer
-        except Exception as exc:
-            capture.release()
-            print(f"Error starting audio: {exc}", file=sys.stderr)
-            print("Install audio support with: py -m pip install pygame", file=sys.stderr)
-            return 1
-    sys.stdout.write("\033[?25l\033[2J")
-    sys.stdout.flush()
-    frame_count, started = 0, time.perf_counter()
+    frame_count = 0
+    started = time.perf_counter()
+    played = 0
+
     try:
+        print("Preparing video: rendering frames before playback...")
         while True:
-            frame_start = time.perf_counter()
             ok, frame = capture.read()
             if not ok:
                 break
             if args.aspect == "16:9":
                 frame = crop_to_aspect(frame, 16 / 9)
-            terminal = shutil.get_terminal_size((120, 40))
-            output_width = max(1, terminal.columns - 1)
-            if args.width:
-                output_width = min(output_width, args.width)
-            output_height = max(2, (terminal.lines - 1) * 2)
-            output_height -= output_height % 2
-            rendered = render_frame(frame, output_width, output_height)
+            rendered = render_frame(frame, output_width, output_height).encode("utf-8")
+            cache.write(struct.pack(">I", len(rendered)))
+            cache.write(rendered)
+            frame_count += 1
+            if frame_count % 30 == 0 or (frame_total and frame_count == frame_total):
+                if frame_total:
+                    percent = min(100, int(frame_count * 100 / frame_total))
+                    print(f"\rRendering: {percent}% ({frame_count}/{frame_total} frames)", end="", flush=True)
+                else:
+                    print(f"\rRendered {frame_count} frames...", end="", flush=True)
+
+        if frame_count == 0:
+            print("\nError: no frames found in the video.", file=sys.stderr)
+            return 1
+
+        cache.seek(0)
+        print(f"\nRendering complete! Playing {frame_count} frames...")
+        if args.audio:
+            try:
+                import pygame
+                pygame.mixer.init()
+                pygame.mixer.music.load(os.path.expanduser(args.audio))
+                pygame.mixer.music.play()
+                mixer = pygame.mixer
+            except Exception as exc:
+                print(f"Error starting audio: {exc}", file=sys.stderr)
+                print("Install audio support with: py -m pip install pygame", file=sys.stderr)
+                return 1
+
+        sys.stdout.write("\033[?25l\033[2J")
+        sys.stdout.flush()
+        while True:
+            frame_start = time.perf_counter()
+            header = cache.read(4)
+            if not header:
+                break
+            size = struct.unpack(">I", header)[0]
+            rendered = cache.read(size).decode("utf-8")
             sys.stdout.write("\033[H" + rendered)
             sys.stdout.flush()
-            frame_count += 1
+            played += 1
             remaining = frame_delay - (time.perf_counter() - frame_start)
             if remaining > 0:
                 time.sleep(remaining)
+
     except KeyboardInterrupt:
-        pass
+        print("\nStopped.")
     finally:
         capture.release()
+        cache.close()
         if mixer:
             mixer.music.stop()
             mixer.quit()
         sys.stdout.write("\033[0m\033[?25h\033[2J\033[H")
         sys.stdout.flush()
+
     duration = time.perf_counter() - started
-    actual_fps = frame_count / duration if duration > 0 else 0
-    print(f"Playback ended. Rendered {frame_count} frames ({actual_fps:.1f} FPS).")
+    actual_fps = played / duration if duration > 0 else 0
+    print(f"Playback ended. Pre-rendered {frame_count} frames ({actual_fps:.1f} FPS).")
     return 0
 
 
