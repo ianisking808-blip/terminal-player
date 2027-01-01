@@ -16,7 +16,7 @@
 
 ## 👀 What does it look like?
 
-Your terminal becomes the video screen. The player uses coloured terminal characters to draw each frame.
+Your terminal becomes the video screen. The player first pre-renders every frame to a temporary disk cache, then plays the finished frames in the terminal. You'll see a rendering progress indicator before playback starts. This can take time and temporary disk space for long or high-resolution videos.
 
 ```text
 ┌──────────────────────────────────────────────┐
@@ -110,6 +110,7 @@ If `git` is not installed, downloading the ZIP is a good alternative.
 | Feature | What it means |
 |---|---|
 | 🌈 Full colour | Draws video using coloured terminal pixels |
+| 🧱 Pre-render first | Processes every frame before playback starts for smoother display |
 | 🎵 Optional audio | Play a separate music file with your video |
 | 📐 Aspect ratio | Use 16:9 or preserve the original shape |
 | 🎚️ Width control | Make the terminal output narrower |
