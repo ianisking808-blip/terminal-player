@@ -246,7 +246,7 @@ def main():
             if paused:
                 now = time.perf_counter()
                 if now - last_status > 0.25:
-                    sys.stdout.write(f"\033[{pixel_height + 1};1H\033[2K⏸ PAUSED  |  Space resume  Q quit")
+                    sys.stdout.write(f"\033[{pixel_height // 2 + 1};1H\033[2K⏸ PAUSED  |  Space resume  Q quit")
                     sys.stdout.flush()
                     last_status = now
                 time.sleep(0.03)
@@ -268,7 +268,7 @@ def main():
                           f"{elapsed:.1f}s / {total_text}  "
                           f"{fps:.1f} FPS  |  Space pause  ←/→ seek {args.skip:g}s  "
                           f"R restart  Q quit")
-                sys.stdout.write(f"\033[{pixel_height + 1};1H\033[2K{status[:term.columns]}")
+                sys.stdout.write(f"\033[{pixel_height // 2 + 1};1H\033[2K{status[:term.columns]}")
                 sys.stdout.flush()
                 last_status = now
             played_frames += 1
